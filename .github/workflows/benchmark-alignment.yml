@@ -1,0 +1,34 @@
+name: ARM64 alignment benchmark
+on:
+  push:
+    branches: [bench/windows-arm64-alignment]
+permissions:
+  contents: read
+jobs:
+  alignment:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-11-arm, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Windows CPU
+        if: runner.os == 'Windows'
+        run: Get-CimInstance Win32_Processor | Select-Object Name,Manufacturer,NumberOfLogicalProcessors
+      - name: Linux CPU
+        if: runner.os == 'Linux'
+        run: lscpu
+      - name: Install native Rust
+        run: rustup set default-host ${{ runner.os == 'Windows' && 'aarch64-pc-windows-msvc' || 'aarch64-unknown-linux-gnu' }}
+      - run: rustup toolchain install 1.94.0 --profile minimal --component llvm-tools-preview
+      - name: Run paired benchmark
+        run: python .github/bench-alignment/bench.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alignment-${{ runner.os }}
+          path: alignment-samples.csv
