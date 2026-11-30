@@ -36,7 +36,7 @@ def cargo(*extra):
 
 def install_program(name, lib):
     exe = OUT / (name + (".exe" if WINDOWS else ""))
-    run(["rustc", "+" + TOOLCHAIN, HERE / "workload.rs", "--edition=2024", "--target", TARGET, "-Copt-level=3", "--extern", f"dryoc={lib}", "-L", f"dependency={DEPS}", "-o", exe])
+    run(["rustc", "+" + TOOLCHAIN, HERE / "workload.rs", "--edition=2024", "--target", TARGET, "-Copt-level=3", "--extern", f"dryoc={lib}", "-L", f"dependency={DEPS}", "-L", f"dependency={BUILD / 'release' / 'deps'}", "-o", exe])
     return exe
 
 def site_offsets(obj):
